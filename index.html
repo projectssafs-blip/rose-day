@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Libre Baskerville', serif;
+            overflow: hidden;
+        }
+
+        /* Initial page - Clean and minimal */
+        .initial-page {
+            width: 100%;
+            height: 100vh;
+            background: #fafaf8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            transition: opacity 1.2s ease;
+        }
+
+        .initial-page.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .initial-page h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3.5rem;
+            color: #2d2d2d;
+            font-weight: 300;
+            letter-spacing: 0.05em;
+            margin-bottom: 2rem;
+        }
+
+        .reveal-btn {
+            background: #2d2d2d;
+            color: #fafaf8;
+            border: 1px solid #2d2d2d;
+            padding: 1rem 2.5rem;
+            font-size: 1rem;
+            font-family: 'Libre Baskerville', serif;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+            font-weight: 400;
+        }
+
+        .reveal-btn:hover {
+            background: #fafaf8;
+            color: #2d2d2d;
+        }
+
+        /* Rose Day page */
+        .rose-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(to bottom, #1a1614 0%, #2d2320 50%, #1a1614 100%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1.2s ease;
+            overflow-y: auto;
+        }
+
+        .rose-page.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Subtle animated background */
+        .rose-page::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 40%, rgba(139, 69, 69, 0.1), transparent 50%),
+                        radial-gradient(circle at 70% 60%, rgba(89, 47, 47, 0.08), transparent 50%);
+            animation: subtlePulse 12s ease-in-out infinite;
+        }
+
+        @keyframes subtlePulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Minimal falling petals */
+        .rose-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .falling-rose {
+            position: absolute;
+            font-size: 24px;
+            animation: gentleFall linear infinite;
+            opacity: 0.4;
+        }
+
+        @keyframes gentleFall {
+            0% {
+                transform: translateY(-50px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.4;
+            }
+            90% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: translateY(100vh) rotate(180deg);
+                opacity: 0;
+            }
+        }
+
+        /* Content */
+        .content {
+            position: relative;
+            z-index: 2;
+            padding: 4rem 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+            color: #e8d5c4;
+        }
+
+        .date {
+            font-size: 0.9rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #a08a7a;
+            margin-bottom: 3rem;
+            font-weight: 400;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(3rem, 8vw, 5rem);
+            color: #d4a574;
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 0.03em;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #b39a88;
+            margin-bottom: 4rem;
+            font-style: italic;
+            font-weight: 400;
+        }
+
+        /* Elegant couple illustration */
+        .couple-container {
+            margin: 4rem auto;
+            position: relative;
+            max-width: 500px;
+            height: 350px;
+            opacity: 0;
+            animation: fadeInCouple 1.5s ease-out 0.5s forwards;
+        }
+
+        @keyframes fadeInCouple {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .couple-scene {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 40px;
+        }
+
+        /* Boy */
+        .boy {
+            position: relative;
+            animation: boyAppear 1s ease-out 0.8s backwards;
+        }
+
+        @keyframes boyAppear {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .boy-head {
+            width: 70px;
+            height: 70px;
+            background: #d4a574;
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto 10px;
+        }
+
+        .boy-hair {
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 75px;
+            height: 45px;
+            background: #3d3330;
+            border-radius: 50% 50% 0 0;
+        }
+
+        .boy-face {
+            position: relative;
+            z-index: 1;
+        }
+
+        .boy-eyes {
+            position: absolute;
+            top: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 18px;
+        }
+
+        .boy-eye {
+            width: 6px;
+            height: 6px;
+            background: #2d2320;
+            border-radius: 50%;
+        }
+
+        .boy-smile {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 25px;
+            height: 12px;
+            border: 2px solid #2d2320;
+            border-top: none;
+            border-radius: 0 0 25px 25px;
+        }
+
+        .boy-body {
+            width: 85px;
+            height: 110px;
+            background: linear-gradient(to bottom, #4a5568, #2d3748);
+            border-radius: 15px 15px 0 0;
+            position: relative;
+            margin: 0 auto;
+        }
+
+        .boy-arm-left {
+            position: absolute;
+            width: 18px;
+            height: 65px;
+            background: #4a5568;
+            border-radius: 10px;
+            top: 15px;
+            left: -12px;
+            transform: rotate(-25deg);
+            transform-origin: top;
+        }
+
+        .boy-arm-right {
+            position: absolute;
+            width: 18px;
+            height: 75px;
+            background: #4a5568;
+            border-radius: 10px;
+            top: 15px;
+            right: -12px;
+            transform: rotate(45deg);
+            transform-origin: top;
+            z-index: 2;
+        }
+
+        .boy-legs {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .boy-leg {
+            width: 24px;
+            height: 65px;
+            background: #2d3748;
+            border-radius: 0 0 8px 8px;
+        }
+
+        /* Girl */
+        .girl {
+            position: relative;
+            animation: girlAppear 1s ease-out 1s backwards;
+        }
+
+        @keyframes girlAppear {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .girl-head {
+            width: 70px;
+            height: 70px;
+            background: #d4a574;
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto 10px;
+        }
+
+        .girl-hair {
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 55px;
+            background: #5d4037;
+            border-radius: 50% 50% 45% 45%;
+        }
+
+        .girl-ponytail {
+            position: absolute;
+            top: 10px;
+            right: -18px;
+            width: 35px;
+            height: 50px;
+            background: #5d4037;
+            border-radius: 50%;
+            animation: ponytailMove 3s ease-in-out infinite;
+        }
+
+        @keyframes ponytailMove {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(8deg); }
+        }
+
+        .girl-face {
+            position: relative;
+            z-index: 1;
+        }
+
+        .girl-eyes {
+            position: absolute;
+            top: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 18px;
+        }
+
+        .girl-eye {
+            width: 6px;
+            height: 6px;
+            background: #2d2320;
+            border-radius: 50%;
+        }
+
+        .girl-smile {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 28px;
+            height: 14px;
+            border: 2px solid #2d2320;
+            border-top: none;
+            border-radius: 0 0 28px 28px;
+        }
+
+        .girl-blush {
+            position: absolute;
+            bottom: 22px;
+            width: 12px;
+            height: 8px;
+            background: rgba(212, 165, 116, 0.3);
+            border-radius: 50%;
+        }
+
+        .girl-blush.left { left: 12px; }
+        .girl-blush.right { right: 12px; }
+
+        .girl-body {
+            width: 85px;
+            height: 120px;
+            background: linear-gradient(to bottom, #8b5a5a, #6d4545);
+            border-radius: 15px 15px 60% 60%;
+            position: relative;
+            margin: 0 auto;
+        }
+
+        .girl-arm-left {
+            position: absolute;
+            width: 18px;
+            height: 65px;
+            background: #8b5a5a;
+            border-radius: 10px;
+            top: 15px;
+            left: -12px;
+            transform: rotate(-20deg);
+            transform-origin: top;
+        }
+
+        .girl-arm-right {
+            position: absolute;
+            width: 18px;
+            height: 60px;
+            background: #8b5a5a;
+            border-radius: 10px;
+            top: 15px;
+            right: -12px;
+            transform: rotate(25deg);
+            transform-origin: top;
+        }
+
+        /* Rose being given */
+        .rose-gift {
+            position: absolute;
+            top: 35%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3.5rem;
+            z-index: 3;
+            opacity: 0;
+            animation: roseAppear 1.2s ease-out 1.3s forwards, gentleFloat 3s ease-in-out 2.5s infinite;
+            filter: drop-shadow(0 5px 15px rgba(212, 165, 116, 0.5));
+        }
+
+        @keyframes roseAppear {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) scale(0.3) rotate(-45deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) scale(1) rotate(0deg);
+            }
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+            50% { transform: translateX(-50%) translateY(-10px) rotate(5deg); }
+        }
+
+        /* Message */
+        .message-box {
+            margin: 4rem auto 0;
+            max-width: 650px;
+            line-height: 2;
+            font-size: 1.1rem;
+            color: #c9b5a3;
+            opacity: 0;
+            animation: fadeIn 1.5s ease-out 1.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-box p {
+            margin-bottom: 1.5rem;
+        }
+
+        .signature {
+            margin-top: 3rem;
+            font-style: italic;
+            color: #a08a7a;
+            font-size: 1rem;
+        }
+
+        /* Small decorative line */
+        .divider {
+            width: 60px;
+            height: 1px;
+            background: #6b5d52;
+            margin: 3rem auto;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .content {
+                padding: 3rem 1.5rem;
+            }
+
+            .message-box {
+                font-size: 1rem;
+                line-height: 1.8;
+            }
+
+            .couple-container {
+                max-width: 400px;
+                height: 300px;
+            }
+
+            .couple-scene {
+                gap: 30px;
+            }
+
+            .boy-head, .girl-head {
+                width: 60px;
+                height: 60px;
+            }
+
+            .boy-body, .girl-body {
+                width: 75px;
+                height: 100px;
+            }
+
+            .rose-gift {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Initial simple page -->
+    <div class="initial-page" id="initialPage">
+        <h1>For You</h1>
+        <button class="reveal-btn" onclick="revealSurprise()">Open</button>
+    </div>
+
+    <!-- Rose Day page -->
+    <div class="rose-page" id="rosePage">
+        <div class="rose-container" id="roseContainer"></div>
+
+        <div class="content">
+            <p class="date">Rose Day</p>
+            
+            <h1>A Moment Together</h1>
+            <p class="subtitle">In the quiet language of flowers</p>
+
+            <!-- Elegant couple illustration -->
+            <div class="couple-container">
+                <div class="couple-scene">
+                    <!-- Boy -->
+                    <div class="boy">
+                        <div class="boy-head">
+                            <div class="boy-hair"></div>
+                            <div class="boy-face">
+                                <div class="boy-eyes">
+                                    <div class="boy-eye"></div>
+                                    <div class="boy-eye"></div>
+                                </div>
+                                <div class="boy-smile"></div>
+                            </div>
+                        </div>
+                        <div class="boy-body">
+                            <div class="boy-arm-left"></div>
+                            <div class="boy-arm-right"></div>
+                        </div>
+                        <div class="boy-legs">
+                            <div class="boy-leg"></div>
+                            <div class="boy-leg"></div>
+                        </div>
+                    </div>
+
+                    <!-- Girl -->
+                    <div class="girl">
+                        <div class="girl-head">
+                            <div class="girl-hair">
+                                <div class="girl-ponytail"></div>
+                            </div>
+                            <div class="girl-face">
+                                <div class="girl-eyes">
+                                    <div class="girl-eye"></div>
+                                    <div class="girl-eye"></div>
+                                </div>
+                                <div class="girl-blush left"></div>
+                                <div class="girl-blush right"></div>
+                                <div class="girl-smile"></div>
+                            </div>
+                        </div>
+                        <div class="girl-body">
+                            <div class="girl-arm-left"></div>
+                            <div class="girl-arm-right"></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Rose being given -->
+                <div class="rose-gift">🌹</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Message -->
+            <div class="message-box">
+                <p>
+                    First of all Happy Rose Day to my dear precious rose.
+                     The way a Rose blooms irrespective of environment
+                    our love will also bloom one day in same way with all 
+                    hardships we suffered.
+                </p>
+                <p>
+                    I am sorry for my past but from now
+                    I will try not to hurt you and will hold you like
+                    the way petals hold each other in rose. We will definetly bloom one day
+                    like a rose do. For now all I can do is wish but one day I will prove.
+                    Once again Happy Rose day my Dear Percious Love.
+                </p>
+                <p class="signature">
+                    With all my heart
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function revealSurprise() {
+            const initialPage = document.getElementById('initialPage');
+            const rosePage = document.getElementById('rosePage');
+            
+            initialPage.classList.add('hidden');
+            
+            setTimeout(() => {
+                rosePage.classList.add('visible');
+                startAnimations();
+            }, 1200);
+        }
+
+        function createFallingRose() {
+            const rose = document.createElement('div');
+            rose.className = 'falling-rose';
+            rose.textContent = '🌹';
+            rose.style.left = Math.random() * 100 + '%';
+            rose.style.animationDuration = (Math.random() * 5 + 10) + 's';
+            rose.style.animationDelay = Math.random() * 3 + 's';
+            
+            document.getElementById('roseContainer').appendChild(rose);
+            
+            setTimeout(() => rose.remove(), 15000);
+        }
+
+        function startAnimations() {
+            // Create fewer, more subtle roses
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => createFallingRose(), i * 600);
+            }
+
+            // Continue creating roses slowly
+            setInterval(createFallingRose, 3000);
+        }
+    </script>
+</body>
+</html>
